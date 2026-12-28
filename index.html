@@ -104,8 +104,8 @@ input,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-
 </style>
 <section class="band" id="sign"><div class="in">
 <svg viewBox="0 0 150 130" fill="none" stroke="#07302b" stroke-width="9" stroke-linecap="round" aria-hidden="true"><path d="M12 116H138M12 88H52C22 62 40 18 75 18S128 62 98 88H138"/></svg>
-<div><h2>Libra hoje</h2><p id="moon" style="margin-top:8px"></p><div class="tri"><div><h3>Amor</h3><p id="h0"></p></div><div><h3>Trabalho</h3><p id="h1"></p></div><div><h3>Energia</h3><p id="h2"></p></div></div>
-<small>Textos originais que mudam a cada dia, para se divertir. Não têm relação com as previsões do ciclo.</small></div></div></section>
+<div><h2>Libra hoje</h2><p id="moon" style="margin-top:8px"></p><div class="tri"><div><h3>Amor</h3><p id="h0"></p></div><div><h3>Faculdade</h3><p id="h1"></p></div><div><h3>Energia</h3><p id="h2"></p></div></div>
+<small>Muda todo dia e é só pra diversão. Não tem nada a ver com as previsões do ciclo.</small></div></div></section>
 
 
 
@@ -214,9 +214,9 @@ function draw(){m=model();hero();$('app').hidden=!m.last&&!Object.keys(logs).len
 
 /* ---- horóscopo de Libra: listas de 7, 9 e 11 frases, a combinação só se repete após 693 dias ---- */
 const HORO=[[
-'Diga o que você quer antes de perguntar o que o outro prefere.','Um convite simples vale mais que um plano perfeito.','Escute até o fim. A resposta que você procura vem na segunda frase.','Nem toda paz precisa de concessão sua. Fique com a sua opinião.','Uma mensagem antiga merece resposta hoje.','Elogie em voz alta o que você costuma só pensar.','Reserve um tempo só seu e volte com mais vontade.'],[
-'Escolha entre as duas opções e siga. Pesar mais uma vez não muda a balança.','Seu talento para mediar resolve uma conversa travada.','Termine o que está quase pronto antes de abrir algo novo.','Peça o prazo de que precisa, não o que soa simpático.','Uma parceria pede regras claras. Coloque no papel.','Dizer não a uma tarefa abre espaço para fazer bem as outras.','Mostre o rascunho. O retorno chega mais cedo do que o acabamento.','Arrume a mesa e a ideia aparece.','Divida o crédito e o trabalho anda.'],[
-'Troque meia hora de tela por uma caminhada.','Música boa muda o rumo da tarde.','Vá devagar pela manhã, o ritmo vem depois.','Cuide de um canto da casa, o resto acompanha.','Durma mais cedo e decida amanhã.','Um encontro com amigos recarrega mais que o sofá.','Vista algo de que você gosta, mesmo sem ocasião.','Deixe uma hora do dia sem compromisso.','Cozinhe algo com calma e sem receita.','Beleza também descansa: procure uma flor, um quadro, um céu.','Respire antes de responder. Hoje isso basta.']];
+'Se a pessoa só responde de três em três dias, isso já é uma resposta.','Chama pra um café entre as aulas. Date bom não precisa de produção.','Fala o que você quer antes do clássico “por mim tanto faz”.','Responder rápido não é passar vergonha. Joguinho cansa.','Ceder em tudo pra evitar climão também gera climão.','Hoje o amor é aquela amizade que guarda lugar pra você na sala.','Seu próprio rolê, com fone e sem pressa, também conta como date.'],[
+'Começa o trabalho pelo parágrafo mais fácil. O resto destrava.','Alguém do grupo sumiu? Manda mensagem hoje, não na véspera da entrega.','Aquela dúvida “boba” é a de metade da sala. Pergunta.','Escolhe um tema e vai. Pesar os dois lados pra sempre é muito Libra.','Vinte e cinco minutos com o celular longe rendem mais que a tarde toda com ele do lado.','Uma nota não define o semestre, e muito menos você.','Vai na monitoria. Ela existe pra isso e quase ninguém usa.','Divide as partes do trabalho por escrito e salva a amizade.','Trocar de ideia sobre o curso é normal. Conversa com quem já está mais na frente.'],[
+'Dormir também é estudar. Seu cérebro agradece.','Coloca aquela playlist e arruma o quarto em três músicas.','Pode dizer não pro rolê. Vai ter outro.','Sai um pouco da tela e vai pegar um sol.','Almoço de verdade hoje. Salgado na correria não vale.','Usa a roupa que você está guardando pra uma ocasião. A ocasião é hoje.','Liga pra alguém de casa, nem que seja pra contar fofoca.','Feed dos outros é trailer, não é o filme inteiro.','Deixa uma hora do dia sem plano nenhum e vê o que acontece.','Marca algo com quem te faz rir alto.','Tá muita coisa? Escolhe uma só e faz. O resto espera.']];
 function horo(T){
   HORO.forEach((a,i)=>$('h'+i).textContent=a[T%a.length]);
   const f=(((T+.5-10962.76)/29.530588)%1+1)%1,n=['Lua nova','Lua crescente','Quarto crescente','Lua crescente gibosa','Lua cheia','Lua minguante gibosa','Quarto minguante','Lua minguante'][Math.round(f*8)%8];
