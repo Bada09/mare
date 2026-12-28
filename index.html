@@ -98,14 +98,18 @@ input,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-
 </div></section>
 </main>
 <style>
-#sign{background:var(--aqua);color:#07302b}#sign .in{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px clamp(24px,4vw,56px);align-items:center}#sign svg{width:100%;max-width:150px}
-#sign .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}#sign small{display:block;font-size:14px;margin-top:20px}
-@media(max-width:600px){#sign .in,#sign .tri{grid-template-columns:minmax(0,1fr)}#sign svg{max-width:96px}}
+#sign{background:var(--aqua);color:#07302b}#sign .hd{display:flex;gap:24px;align-items:center}#sign svg{width:clamp(64px,12vw,110px);flex:none}#moon::first-letter{text-transform:uppercase}
+#h-t{font-size:clamp(28px,5vw,42px);margin-top:32px}#h-g{font-size:19px;margin-top:12px;max-width:68ch}
+#sign .tri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px clamp(28px,5vw,64px);margin:32px 0}#sign .tri p{margin-top:8px;max-width:62ch}
+#sign .sky{background:#07302b;color:#e4fbf6;border-radius:20px;padding:20px 24px;display:grid;gap:8px}#sign small{display:block;font-size:14px;margin-top:16px}
+@media(max-width:700px){#sign .tri{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="sign"><div class="in">
-<svg viewBox="0 0 150 130" fill="none" stroke="#07302b" stroke-width="9" stroke-linecap="round" aria-hidden="true"><path d="M12 116H138M12 88H52C22 62 40 18 75 18S128 62 98 88H138"/></svg>
-<div><h2>Libra hoje</h2><p id="moon" style="margin-top:8px"></p><div class="tri"><div><h3>Amor</h3><p id="h0"></p></div><div><h3>Faculdade</h3><p id="h1"></p></div><div><h3>Energia</h3><p id="h2"></p></div></div>
-<small>Muda todo dia e é só pra diversão. Não tem nada a ver com as previsões do ciclo.</small></div></div></section>
+<div class="hd"><svg viewBox="0 0 150 130" fill="none" stroke="#07302b" stroke-width="9" stroke-linecap="round" aria-hidden="true"><path d="M12 116H138M12 88H52C22 62 40 18 75 18S128 62 98 88H138"/></svg><div><h2>Libra hoje</h2><p id="moon" style="margin-top:8px"></p></div></div>
+<h3 id="h-t"></h3><p id="h-g"></p>
+<div class="tri"><div><h3>Amor</h3><p id="h0"></p></div><div><h3 id="h-f">Faculdade</h3><p id="h1"></p></div><div><h3>Amizades</h3><p id="h2"></p></div><div><h3>Energia</h3><p id="h3"></p></div></div>
+<div class="sky"><h3>No céu</h3><p id="h-c"></p><p id="h-l"></p></div>
+<small>Muda todo dia e é só pra diversão. As posições da Lua e do Sol são calculadas; a interpretação é livre e não tem a ver com as previsões do ciclo.</small></div></section>
 
 
 
@@ -212,15 +216,125 @@ function hist(){
 function draw(){m=model();hero();$('app').hidden=!m.last&&!Object.keys(logs).length;$('demo').hidden=!demo;wave();grid();day();hist();horo(m.T);
   for(const f of['cycle','period'])if(document.activeElement!==$('s-'+f))$('s-'+f).value=set[f]}
 
-/* ---- horóscopo de Libra: listas de 7, 9 e 11 frases, a combinação só se repete após 693 dias ---- */
-const HORO=[[
-'Se a pessoa só responde de três em três dias, isso já é uma resposta.','Chama pra um café entre as aulas. Date bom não precisa de produção.','Fala o que você quer antes do clássico “por mim tanto faz”.','Responder rápido não é passar vergonha. Joguinho cansa.','Ceder em tudo pra evitar climão também gera climão.','Hoje o amor é aquela amizade que guarda lugar pra você na sala.','Seu próprio rolê, com fone e sem pressa, também conta como date.'],[
-'Começa o trabalho pelo parágrafo mais fácil. O resto destrava.','Alguém do grupo sumiu? Manda mensagem hoje, não na véspera da entrega.','Aquela dúvida “boba” é a de metade da sala. Pergunta.','Escolhe um tema e vai. Pesar os dois lados pra sempre é muito Libra.','Vinte e cinco minutos com o celular longe rendem mais que a tarde toda com ele do lado.','Uma nota não define o semestre, e muito menos você.','Vai na monitoria. Ela existe pra isso e quase ninguém usa.','Divide as partes do trabalho por escrito e salva a amizade.','Trocar de ideia sobre o curso é normal. Conversa com quem já está mais na frente.'],[
-'Dormir também é estudar. Seu cérebro agradece.','Coloca aquela playlist e arruma o quarto em três músicas.','Pode dizer não pro rolê. Vai ter outro.','Sai um pouco da tela e vai pegar um sol.','Almoço de verdade hoje. Salgado na correria não vale.','Usa a roupa que você está guardando pra uma ocasião. A ocasião é hoje.','Liga pra alguém de casa, nem que seja pra contar fofoca.','Feed dos outros é trailer, não é o filme inteiro.','Deixa uma hora do dia sem plano nenhum e vê o que acontece.','Marca algo com quem te faz rir alto.','Tá muita coisa? Escolhe uma só e faz. O resto espera.']];
+/* ---- horóscopo de Libra: Lua e Sol calculados de verdade; textos por casa, fase e rodízio diário ---- */
+const SG=['Áries','Touro','Gêmeos','Câncer','Leão','Virgem','Libra','Escorpião','Sagitário','Capricórnio','Aquário','Peixes'];
+const LUA=[ // Lua em cada signo, lida a partir de Libra
+['O outro como espelho','A Lua passa pelo signo oposto ao seu e acende o setor das parcerias. Você vai perceber com nitidez onde existe troca e onde só você está carregando. Antes de ajustar o seu jeito para caber, veja se a outra pessoa também se mexe.'],
+['Conversa de verdade','A Lua toca o setor da intimidade e da confiança. Papo raso cansa rápido hoje, e um assunto que você vinha empurrando pode aparecer sozinho. Não precisa resolver tudo: dizer metade já alivia.'],
+['Curiosidade ligada','A Lua ativa o setor dos estudos, das viagens e das ideias novas. Uma aula, um vídeo ou uma conversa aleatória pode mudar sua opinião sobre algo que parecia decidido. Anote o que chamar atenção, porque isso volta.'],
+['Gente olhando','A Lua está no ponto mais alto do seu mapa, o da carreira e da imagem. O que você fizer hoje aparece mais do que o normal, para o bem. Vale responder aquele e-mail, atualizar o currículo ou se oferecer para apresentar.'],
+['Sua turma','A Lua ilumina o setor das amizades e dos grupos. Os convites chegam e a energia vem de estar com gente que puxa você para cima. Repare também em quem só aparece quando precisa de alguma coisa.'],
+['Volume baixo','A Lua passa pelo setor do descanso, logo antes de entrar no seu signo. É normal querer ficar na sua e responder menos. Use o dia para fechar pendências e colocar o sono em ordem: a virada vem em seguida.'],
+['Seu momento','A Lua está em Libra e o foco volta para você. O humor fica mais à flor da pele, mas a clareza sobre o que você quer também aumenta. Bom dia para mudar o visual, começar algo ou simplesmente escolher sem fazer enquete.'],
+['Quanto isso vale','A Lua entra no setor do dinheiro e da autoestima, que costumam andar juntos. Olhe os gastos pequenos da semana sem culpa, só para saber. E lembre que o seu tempo também é um recurso: não dá para emprestar para todo mundo.'],
+['Cabeça a mil','A Lua movimenta a comunicação e os trajetos. São muitas mensagens, muitas abas abertas e vontade de falar com todo mundo. Seu charme na conversa está em alta, então aproveite para pedir, negociar ou esclarecer um mal-entendido.'],
+['Base firme','A Lua toca o setor da casa e da família. Pode bater saudade, vontade de comida conhecida ou necessidade de arrumar seu espaço. Cuidar da base agora deixa o resto da semana bem mais leve.'],
+['Mais cor','A Lua ativa o setor da diversão, da criação e da paquera. Você está mais leve, e as pessoas notam. Faça algo só porque dá vontade: nem tudo precisa virar meta ou conteúdo.'],
+['Rotina que ajuda','A Lua organiza o setor do dia a dia. Pequenos ajustes rendem muito: separar o material na véspera, limpar a mesa, listar três tarefas e não quinze. Você não precisa de disciplina perfeita, só de um começo.']];
+const FASE=[
+['Lua nova','É começo de ciclo no céu. Escolha uma intenção só e guarde para você por enquanto.'],
+['Lua crescente','O que você começou há pouco pede um segundo passo, mesmo pequeno.'],
+['Quarto crescente','Aparece um obstáculo para testar sua vontade. Ajuste a rota, sem largar o plano.'],
+['Lua crescente gibosa','Falta pouco. Revise os detalhes antes de mostrar o resultado.'],
+['Lua cheia','As emoções ficam no volume máximo. Deixe a decisão importante para depois que baixar.'],
+['Lua minguante gibosa','É hora de dividir o que você aprendeu e agradecer a quem ajudou.'],
+['Quarto minguante','Momento de cortar excessos: um compromisso, um grupo silenciado, uma cobrança.'],
+['Lua minguante','A energia recolhe. Termine, descanse e não force começos agora.']];
+const SOL=['nas parcerias: com quem você anda define muito do seu momento.','na confiança: aprender a dividir o peso é o tema do mês.','nos horizontes: curso, viagem ou ideia nova pedem espaço.','no futuro profissional: bom período para estágio, projeto e contatos.','nas amizades: o grupo certo abre portas.','no descanso: desacelere antes do seu aniversário astral.','em você: é a sua temporada, comece o que quiser ver crescer.','no dinheiro e na autoestima: organize os dois com carinho.','na comunicação: escreva, pergunte, apareça.','na casa e na família: raízes em dia, cabeça tranquila.','na criatividade e no romance: permita-se brincar mais.','na rotina: hábitos simples sustentam os planos grandes.'];
+const AMOR=[
+'Você lê bem o clima, mas ninguém lê pensamento de volta. Se algo incomodou, fale com calma e no mesmo dia. Guardar para “não estragar o momento” só muda a data do problema.',
+'Quem quer estar perto dá um jeito, e isso vale para os dois lados. Observe as atitudes mais do que as mensagens bonitas. Se estiver sem ninguém, o interesse pode vir de alguém que já circula por perto.',
+'Dia bom para sair do chat e ir para a vida real. Um café curto diz mais do que duas semanas de conversa. Sem roteiro: seu charme funciona melhor no improviso.',
+'Cuidado com a mania de idealizar. A pessoa que você imaginou às três da manhã pode não ser a que está na sua frente. Faça perguntas e deixe que ela se mostre.',
+'Ciúme costuma ser insegurança procurando um motivo. Antes de investigar curtidas, pergunte a si o que está faltando. Uma conversa honesta resolve mais do que qualquer stalk.',
+'Você tende a ceder para manter a paz, e hoje isso pode cansar. Diga qual filme, qual lugar e qual horário você prefere. Quem gosta de você quer saber.',
+'Um ex ou uma história antiga pode voltar ao pensamento. Saudade não é convite: às vezes é só lembrança. Pense em como você se sentia de verdade, não só nos melhores momentos.',
+'Se está começando algo, vá no seu ritmo. Não existe prazo certo para se declarar, assumir ou apresentar. Pressa dos outros não é argumento.',
+'Demonstre do seu jeito: uma playlist, um print engraçado, uma carona. Gestos pequenos dizem muito hoje. Se vier um carinho de volta, receba sem fazer piada para disfarçar.',
+'Estar só também é uma fase boa. Use o espaço para lembrar do que você gosta sem precisar combinar com ninguém. Isso deixa sua próxima escolha bem mais clara.',
+'Respeito é o mínimo, não um ponto a favor. Se você precisa se explicar demais para ser tratada bem, tem algo fora do lugar. Libra gosta de equilíbrio: cobre a sua metade.',
+'Um elogio seu pode mudar o dia de alguém. Arrisque, mesmo com vergonha. O pior cenário é um “obrigado” meio sem graça.',
+'Duas pessoas podem ter razão ao mesmo tempo. Na discussão, troque “você sempre” por “eu senti”. O tom muda e a conversa anda.',
+'Tem alguém reparando em você mais do que demonstra. Note quem lembra dos detalhes que você conta. Atenção assim vale mais do que mensagem de bom-dia automática.',
+'Não transforme demora em drama logo de cara. As pessoas têm prova, trabalho e bateria acabando. Se virar padrão, aí sim vale conversar.',
+'Hoje a química pode aparecer na amizade ou na discordância. Alguém que pensa diferente deixa você curiosa. Aproveite a conversa sem precisar decidir nada.',
+'Cuide para que o relacionamento não engula sua agenda. Manter seus amigos, seus planos e seu silêncio deixa tudo mais leve. Quem soma entende isso.'];
+const FACUL=[
+'Comece pelo parágrafo mais fácil do trabalho e deixe a introdução por último. Texto ruim dá para arrumar, página em branco não. Em meia hora você já vai estar no embalo.',
+'Trabalho em grupo pede combinado claro: quem faz o quê e até quando, por escrito. Você tende a cobrir o buraco dos outros para evitar atrito. Hoje, cobre antes.',
+'Sua dúvida provavelmente é a de metade da turma. Levante a mão ou passe na monitoria. Dez minutos de explicação poupam uma noite de sofrimento.',
+'Uma nota baixa mostra o que revisar, não quem você é. Veja a prova corrigida, separe os erros por tipo e faça um plano pequeno. O semestre é longo.',
+'Você está entre dois temas e os dois são bons. Dê um prazo: até o fim do dia, escolha. Libra perde mais tempo decidindo do que corrigindo a rota.',
+'Teste estudar sem o celular no mesmo cômodo por 25 minutos, com 5 de pausa. Faça três rodadas. Costuma render mais do que uma tarde com ele do lado.',
+'Bom dia para falar com um professor, mesmo que seja só para tirar uma dúvida. Esse contato pode virar indicação, iniciação científica ou estágio. Você sabe conversar, use isso.',
+'Reler o slide engana: parece que você sabe. Feche o material e explique em voz alta, como se fosse para uma amiga. Onde travar, é ali que precisa estudar.',
+'Questionar o curso é normal e não significa que você errou. Converse com quem já está nos últimos períodos ou trabalha na área. Informação acalma mais do que ficar imaginando.',
+'Hoje seu forte é apresentar e convencer. Se houver seminário, ofereça-se para abrir ou fechar. Treine uma vez em voz alta e confie.',
+'Organize a semana em uma folha só: provas, entregas e o que é seu. Ver tudo junto assusta por um minuto e alivia o resto do dia. Depois, escolha a prioridade de amanhã.',
+'Compare menos o seu ritmo com o dos outros. Tem gente que posta estudo e gente que estuda. Seu progresso conta mesmo sem foto.',
+'Capriche na aparência do trabalho, que é seu talento, mas confira primeiro se responde à pergunta. Reler o enunciado agora evita perder ponto bobo. Depois, enfeite à vontade.',
+'Uma matéria chata pode ficar melhor com companhia. Chame alguém para revisar junto, com hora para acabar. Metade estudo e metade conversa ainda é estudo.',
+'Virar a noite cobra caro no dia seguinte. Se o prazo apertou, faça o essencial bem feito e durma. Entregar o bom vence prometer o perfeito.',
+'Fique de olho em editais, bolsas e grupos de extensão. Uma oportunidade boa costuma aparecer em aviso que ninguém lê. Reserve quinze minutos para procurar.',
+'Peça retorno sobre algo que você fez, mesmo dando frio na barriga. Crítica específica vale ouro. Anote o que for útil e ignore o tom, se for ruim.',
+'Dizer não a mais um projeto também é organização. Olhe o que já está na sua mão antes de aceitar. Você não precisa ser a pessoa que salva o grupo sempre.',
+'Aquele conteúdo que não entra pode só precisar de outro formato. Tente vídeo, resumo desenhado ou exercício antes da teoria. Não é falta de capacidade, é encaixe.'];
+const FERIAS=[
+'Férias também servem para não produzir nada. Se vier a culpa, lembre que descansar é parte do semestre que vem. Deixe um dia inteiro sem plano.',
+'Bom momento para aprender algo sem nota: uma receita, um acorde, umas frases em outra língua. Sem prova no fim, a curiosidade volta. Comece mal mesmo, é assim que se começa.',
+'Que tal fazer um balanço leve do semestre? Anote três coisas que funcionaram e uma que você faria diferente. Guarde a lista para a volta às aulas.',
+'O tempo livre some quando fica todo no celular. Escolha uma coisa para fazer fora de casa hoje, nem que seja curta. O resto do dia rende mais.',
+'Aproveite para olhar estágios e cursos com calma, sem a pressão das provas. Meia hora de pesquisa já dá um norte. Depois feche a aba e vá viver.',
+'Leia ou assista a algo que não tenha nada a ver com o curso. Boas ideias costumam vir de outro lugar. E tudo bem largar no meio se for ruim.',
+'Dia bom para arrumar arquivos, cadernos e aquela pasta “coisas”. Coloque música e dê um prazo de uma hora. A você de depois vai agradecer.',
+'Os horários bagunçaram, e tudo bem. Tente só manter uma âncora: acordar ou almoçar mais ou menos na mesma hora. O corpo agradece e o dia fica maior.',
+'Tem um projeto pessoal esperando “quando der tempo”. Deu. Faça a primeira meia hora hoje, sem contar para ninguém.',
+'Nem todo mundo está na praia, apesar do que o feed mostra. Monte a sua versão de férias, com o que está ao alcance. Um dia bom pode custar um ônibus e um sorvete.',
+'Planeje algo para esperar com vontade: um show, um passeio, uma visita. Metade da graça é a expectativa. Divida a organização para não sobrar só para você.'];
+const AMIZ=[
+'Alguém próximo está mais quieto do que o normal. Uma mensagem simples, sem cobrar explicação, já ajuda. Escute mais do que aconselhe.',
+'Você costuma ser a ponte quando dois amigos brigam. Hoje, deixe que eles conversem direto. Ficar neutra também é cuidar de você.',
+'Um convite de última hora pode render a melhor história da semana. Se a vontade vier, vá. Se não vier, um “hoje não” basta, sem inventar desculpa.',
+'Amizade de faculdade também se constrói fora da sala. Chame alguém com quem você só fala sobre matéria. Pode ter mais em comum do que parece.',
+'Uma piada pode ter passado do ponto, sua ou de outra pessoa. Peça desculpas ou diga que não gostou. Curto e direto resolve melhor.',
+'Procure alguém de antes, da escola ou do bairro. Tem conversa que retoma como se fosse ontem. Marquem uma data de verdade, não um “vamos marcar”.',
+'Nem todo grupo precisa da sua presença o tempo todo. Silencie um deles por hoje. As pessoas importantes sabem como achar você.',
+'Você vai dar um conselho excelente. Aproveite para ouvir o que está dizendo, porque também serve para você.',
+'Comemore a conquista de alguém sem comparar com a sua fase. Alegria dividida volta. A sua vez também vai ter plateia.',
+'Segredo contado a você fica com você. Hoje a confiança está em jogo, e a sua discrição vale muito. Se for algo sério e perigoso, aí sim busque ajuda de um adulto de confiança.',
+'Repare em quem fica depois da festa para ajudar a arrumar. São essas pessoas que você quer por perto. Retribua com presença, não só com reação no story.',
+'Dividir conta, carona e tarefa evita ressentimento bobo. Combine antes, com leveza. Amizade boa aguenta falar de dinheiro.',
+'Conhecer gente nova está fácil hoje. Puxe assunto na fila, na aula ou no ônibus. Você tem talento para deixar os outros à vontade.'];
+const ENER=[
+'Seu corpo pede pausa antes da cabeça. Alongue, beba água e olhe para longe da tela por alguns minutos. Coisa simples, efeito rápido.',
+'Libra sente o ambiente. Dez minutos arrumando o quarto podem mudar seu humor mais do que uma hora rolando o feed. Abra a janela enquanto isso.',
+'Dormir bem é o seu superpoder da semana. Tente largar o celular meia hora antes. Se a mente acelerar, anote os pensamentos e deixe para amanhã.',
+'Uma caminhada curta, com ou sem música, ajuda a decidir o que está travado. Vá sem destino. A resposta costuma vir no caminho de volta.',
+'Você absorve o estresse alheio sem perceber. Pergunte: “isso é meu?”. Se não for, devolva com carinho.',
+'Beleza recarrega você: um filme bem filmado, uma exposição, um pôr do sol. Encaixe um pouco disso hoje. Não é perda de tempo.',
+'A ansiedade gosta de futuro. Traga a atenção para a próxima hora e só para ela. Uma tarefa, um copo de água, uma respiração mais longa.',
+'Mexa o corpo do jeito que for divertido: dança no quarto, bicicleta, jogo com os amigos. A meta é se sentir bem, não ter desempenho.',
+'Dia de energia alta, bom para adiantar pendências. Só não encha a agenda até a borda. Deixe um espaço vazio de propósito.',
+'O humor pode oscilar sem um motivo claro. Não precisa explicar tudo nem para você. Vá mais devagar e escolha companhia leve.',
+'Coma com calma pelo menos uma vez hoje, sentada e longe da tela. Pausa de verdade muda a tarde. Se puder, com companhia.',
+'Tirar uma hora sem notificação parece pouco e faz diferença. Avise quem precisa e desligue. O mundo continua lá quando você voltar.',
+'Choro, riso ou desabafo: algo quer sair. Escreva, ligue para alguém ou coloque uma música alta. Guardar tudo pesa. Se o peso não passar, peça ajuda.',
+'Você está mais criativa à noite, mas o corpo cobra de manhã. Anote a ideia em uma linha e vá dormir. Ela vai estar lá amanhã.',
+'Faça hoje algo que você fazia aos dez anos e adorava. Desenhar, jogar, andar descalça. A leveza ajuda no resto.',
+'Diga não a uma coisa e sim ao descanso, sem se justificar. Cuidar de si não é prêmio por ter produzido. É o que mantém você de pé.'];
+const COR=['Lilás','Coral','Azul-claro','Verde-menta','Vinho','Amarelo','Rosa-chá'];
+function ceu(T){const d=T+.625-10957.5,s=x=>Math.sin(x*Math.PI/180),w=x=>(x%360+360)%360, // meio-dia de Brasília
+  M=134.963+13.064993*d,D=297.85+12.190749*d,g=357.529+.98560028*d,F=93.272+13.22935*d;
+  const sol=w(280.459+.98564736*d+1.915*s(g)+.02*s(2*g)),lua=w(218.316+13.176396*d+6.289*s(M)+1.274*s(2*D-M)+.658*s(2*D)+.214*s(2*M)-.186*s(g)-.114*s(2*F)+.059*s(2*D-2*M)+.057*s(2*D-g-M)+.053*s(2*D+M)+.046*s(2*D-g)-.041*s(g-M));
+  return{sol:Math.floor(sol/30),lua:Math.floor(lua/30),fase:Math.round(w(lua-sol)/45)%8}}
 function horo(T){
-  HORO.forEach((a,i)=>$('h'+i).textContent=a[T%a.length]);
-  const f=(((T+.5-10962.76)/29.530588)%1+1)%1,n=['Lua nova','Lua crescente','Quarto crescente','Lua crescente gibosa','Lua cheia','Lua minguante gibosa','Quarto minguante','Lua minguante'][Math.round(f*8)%8];
-  $('moon').textContent=`${fmt(T)}, ${n.toLowerCase()}.`}
+  const c=ceu(T),p=a=>a[T%a.length],dt=new Date(T*DAY),mo=dt.getUTCMonth(),fer=mo===0||mo===6||(mo===11&&dt.getUTCDate()>=20),[ft,fx]=FASE[c.fase];
+  $('moon').textContent=`${fmt(T,{weekday:'long',day:'numeric',month:'long'})}. ${ft}, Lua em ${SG[c.lua]} e Sol em ${SG[c.sol]}.`;
+  $('h-t').textContent=LUA[c.lua][0];$('h-g').textContent=LUA[c.lua][1];
+  $('h-f').textContent=fer?'Férias':'Faculdade';
+  [p(AMOR),p(fer?FERIAS:FACUL),p(AMIZ),p(ENER)].forEach((x,i)=>$('h'+i).textContent=x);
+  $('h-c').textContent=`${fx} Com o Sol em ${SG[c.sol]}, o foco do mês está ${SOL[c.sol]}`;
+  $('h-l').textContent=`Cor: ${p(COR).toLowerCase()}. Número: ${(T*37+11)%60+1}. Sintonia do dia: ${SG[(T*5+2)%12]}.`}
 
 /* ---- ações ---- */
 document.querySelectorAll('.ch').forEach(c=>{const f=c.dataset.f;c.innerHTML=OPT[f].map(([v,t])=>`<button data-v="${v}" aria-pressed="false">${t}</button>`).join('');
